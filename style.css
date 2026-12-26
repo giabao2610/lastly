@@ -1,0 +1,111 @@
+:root {
+  --paper: #EFEDF4;
+  --field: #E0DAEA;
+  --ink: #2C1838;
+  --muted: #655672;
+  --line: #CFC8DA;
+  --bar: #A287C0;
+  --accent: #7B2D5E;
+  --toast: #2C1838;
+  --toast-ink: #EFEDF4;
+  --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1B1222;
+    --field: #2F2339;
+    --ink: #EFEAF5;
+    --muted: #B3A6C2;
+    --line: #45374F;
+    --bar: #8F76AD;
+    --accent: #E8A0C8;
+    --toast: #3A2B47;
+    --toast-ink: #EFEAF5;
+    color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.45 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; font-variant-numeric: inherit; }
+button { cursor: pointer; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2 { font-family: var(--display); font-weight: 600; line-height: 1.05; letter-spacing: -.01em; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.soft { color: var(--muted); font-size: .9375rem; }
+.link { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.wrap {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) 20px calc(env(safe-area-inset-bottom, 0px) + 96px);
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { font-size: 2.5rem; }
+.pill { min-height: 40px; padding: 6px 16px; border: 0; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .9375rem; font-weight: 500; }
+
+.summary { margin: 36px 0 22px; }
+.summary h2 { font-size: clamp(2.5rem, 1.9rem + 3vw, 3.5rem); }
+.summary h2.is-due { color: var(--accent); }
+.summary p { min-height: 1.45em; margin-top: 8px; }
+
+/* Đường kẻ dưới mỗi việc cũng là thanh thời gian: chạy đầy dần tới hạn. */
+.item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto 48px; align-items: center; gap: 10px; min-height: 84px; }
+.item::before, .item::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; }
+.item::before { width: 100%; background: var(--field); }
+.item::after { width: calc(var(--ratio, 0) * 100%); background: var(--bar); transition: width .4s cubic-bezier(.2, .8, .2, 1); }
+.item.is-due::after { background: var(--accent); }
+.edit { min-width: 0; padding: 12px 0; border: 0; background: none; text-align: left; }
+.edit b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.edit:hover b { color: var(--accent); }
+.edit span { display: block; }
+.left { text-align: right; line-height: 1.15; }
+.left b { display: block; font-family: var(--display); font-size: 2.25rem; font-weight: 600; line-height: .95; }
+.left span { color: var(--muted); font-size: .875rem; }
+.is-due .left b, .is-due .left span { color: var(--accent); }
+.left b.word { font-size: 1.625rem; }
+.done { display: grid; place-items: center; width: 44px; height: 44px; justify-self: end; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; background: none; }
+.done svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.done:hover, .is-due .done { background: var(--ink); color: var(--paper); }
+
+.starter { margin-top: 44px; }
+.starter h2 { font-size: clamp(2.25rem, 1.8rem + 2.4vw, 3rem); }
+.starter p { margin: 12px 0 14px; }
+.ideas button { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font-weight: 500; text-align: left; }
+.ideas button:hover { color: var(--accent); }
+.ideas span { color: var(--muted); font-size: .9375rem; font-weight: 400; }
+
+.foot { display: grid; gap: 6px; margin-top: 28px; }
+
+dialog { width: min(460px, 100%); max-height: 100dvh; margin: auto; padding: 26px 22px calc(env(safe-area-inset-bottom, 0px) + 22px); border: 0; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgb(27 18 34 / .6); }
+dialog h2 { margin-bottom: 8px; font-size: 2.125rem; }
+dialog label { display: block; margin-top: 18px; font-weight: 500; }
+dialog input, dialog select { width: 100%; min-width: 0; height: 48px; padding: 0 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; outline: 0; background: transparent; -webkit-appearance: none; appearance: none; text-align: left; }
+dialog select { -webkit-appearance: auto; appearance: auto; }
+dialog input:focus, dialog select:focus { outline: 0; border-color: var(--accent); background: var(--field); }
+dialog input::placeholder { color: var(--muted); opacity: .7; }
+dialog .soft { margin-top: 6px; }
+.period { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 26px; }
+.dialog-actions .link { min-height: 44px; }
+#remove { margin-left: auto; }
+.solid { min-height: 52px; padding: 8px 34px; border: 0; background: var(--ink); color: var(--paper); font-weight: 600; }
+
+/* Luôn có trong trang để trình đọc màn hình đọc được nội dung mới. */
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; background: var(--toast); color: var(--toast-ink); font-size: .9375rem; opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+.toast.is-shown { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; transition: opacity .2s, transform .2s; }
+.toast button { flex: none; min-height: 32px; padding: 0; border: 0; background: none; color: #E3C4EF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.toast :focus-visible { outline-color: #E3C4EF; }
+
+@media (min-width: 640px) { .wrap { padding-top: 64px; } h1 { font-size: 3.25rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

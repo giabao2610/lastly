@@ -1,0 +1,8 @@
+{
+  "name": "lastly",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "version": "node version.js"
+  }
+}

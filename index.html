@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Nhớ lần cuối bạn làm những việc lâu lâu mới làm một lần, và khi nào cần làm lại.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lastly">
+<title>Lastly</title>
+<meta name="theme-color" content="#EFEDF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1222" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&amp;family=Cormorant+Garamond:wght@600&amp;display=swap">
+<link rel="stylesheet" href="style.css?v=35e9c325">
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>Lastly</h1>
+    <button type="button" class="pill" id="add">Thêm việc</button>
+  </header>
+
+  <div class="summary" id="summary">
+    <h2 id="headline"></h2>
+    <p class="soft" id="next"></p>
+  </div>
+
+  <ul class="items" id="items"></ul>
+
+  <section class="starter" id="starter" hidden>
+    <h2>Lần cuối bạn làm việc này là khi nào?</h2>
+    <p class="soft">Chọn một việc để bắt đầu, hoặc bấm “Thêm việc” để tự ghi.</p>
+    <div class="ideas" id="ideas"></div>
+  </section>
+
+  <footer class="foot">
+    <p class="soft" id="hint">Bấm dấu ✓ khi vừa làm xong. Bấm vào tên để sửa hoặc xóa.</p>
+    <p class="soft">Dữ liệu chỉ nằm trên máy này. <button type="button" class="link" id="export">Sao lưu</button> <button type="button" class="link" id="import">Khôi phục</button></p>
+    <p class="soft" id="home-hint">Trên iPhone, hãy thêm trang vào màn hình chính (Chia sẻ, rồi Thêm vào MH chính) trước khi nhập. Để trong Safari mà lâu không mở thì dữ liệu có thể bị xóa.</p>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </footer>
+</main>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form method="dialog" id="form" autocomplete="off">
+    <h2 id="dialog-title"></h2>
+    <label for="name">Việc gì</label>
+    <input id="name" required maxlength="80" placeholder="Thay nhớt xe">
+    <label for="last">Lần cuối làm</label>
+    <input id="last" type="date" required>
+    <p class="soft">Không nhớ rõ thì ước chừng cũng được.</p>
+    <label for="every">Làm lại sau mỗi</label>
+    <div class="period">
+      <input id="every" type="number" inputmode="numeric" min="1" max="999" step="1">
+      <select id="unit" aria-label="Đơn vị">
+        <option value="day">ngày</option><option value="week">tuần</option><option value="month">tháng</option><option value="year">năm</option>
+      </select>
+    </div>
+    <p class="soft">Để trống số nếu chỉ muốn nhớ ngày, không cần nhắc.</p>
+    <div class="dialog-actions">
+      <button type="submit" class="solid">Lưu</button>
+      <button type="button" class="link" id="cancel">Hủy</button>
+      <button type="button" class="link" id="remove">Xóa việc này</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"><p id="toast-text" role="status"></p><button type="button" id="undo" hidden>Hoàn tác</button></div>
+
+<script src="dates.js?v=d6147c94"></script>
+<script src="app.js?v=45cdde53"></script>
+</body>
+</html>
