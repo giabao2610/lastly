@@ -6,6 +6,8 @@
     ['Thay nhớt xe', 2, 'month'], ['Vệ sinh máy lạnh', 4, 'month'], ['Cắt tóc', 1, 'month'], ['Khám răng', 6, 'month'],
     ['Thay bàn chải', 3, 'month'], ['Giặt chăn ga', 2, 'week'], ['Khám sức khỏe', 1, 'year'],
   ];
+  const AGO = [['Hôm nay', 0, 'day'], ['Hôm qua', -1, 'day'], ['Tuần trước', -1, 'week'], ['Tháng trước', -1, 'month']];
+  const GROUPS = [['due', 'Tới hạn'], ['soon', 'Sắp tới'], ['later', 'Còn lâu'], ['none', 'Chỉ nhớ ngày']];
   const today = () => D.keyOf(new Date());
   const dayText = key => key.split('-').map(Number).reverse().join('/');
 
@@ -25,31 +27,35 @@
     return node;
   }
 
-  function leftCell(s) {
-    const cell = el('div', 'left');
-    if (s.left === 0) cell.append(el('b', 'word', 'hôm nay'));
-    else {
-      const [n, unit] = D.spanOf(Math.abs(s.left ?? s.since));
-      if (s.left === null && n === 0) cell.append(el('b', 'word', 'hôm nay'));
-      else cell.append(el('b', '', n), el('span', '', s.left === null ? `${unit} trước` : s.left > 0 ? `${unit} nữa` : `${unit} quá hạn`));
-    }
-    return cell;
+  const ICONS = {
+    done: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    edit: '<path d="M4 20l1-4.2L15.8 5a1.8 1.8 0 0 1 2.6 0l.6.6a1.8 1.8 0 0 1 0 2.6L8.2 19 4 20zM14 6.8 17.2 10"/>',
+  };
+  function iconButton(kind, label, name) {
+    const btn = el('button', `icon ${kind}`);
+    btn.type = 'button';
+    btn.title = label;
+    btn.setAttribute('aria-label', `${label}: ${name}`);
+    btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[kind]}</svg>`;
+    return btn;
+  }
+
+  // Nhãn nhỏ và phần chính, ví dụ "Hạn 12/12/2026" và "Quá 14 ngày".
+  function cell(className, label, value) {
+    const node = el('span', `soft ${className}`);
+    node.append(el('i', '', label), ' ', el('b', '', value));
+    return node;
   }
 
   function row(item, now) {
     const s = D.statusOf(item, now);
-    const li = el('li', `item${s.left !== null && s.left <= 0 ? ' is-due' : ''}`);
+    const li = el('li', `item is-${D.levelOf(item, now)}`);
     li.dataset.id = item.id;
     li.style.setProperty('--ratio', s.ratio ?? 0);
-    const edit = el('button', 'edit');
-    edit.type = 'button';
-    edit.append(el('b', '', item.name), el('span', 'soft', [`Lần cuối ${dayText(item.last)}`, D.periodText(item).replaceAll(' ', '\u00a0')].filter(Boolean).join(', ')));
-    const done = el('button', 'done');
-    done.type = 'button';
-    done.title = 'Vừa làm xong';
-    done.setAttribute('aria-label', `Vừa làm xong: ${item.name}`);
-    done.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-    li.append(edit, leftCell(s), done);
+    const name = el('div', 'name');
+    name.append(el('b', '', item.name), el('span', 'soft', D.periodText(item) || 'không hẹn kỳ'));
+    li.append(name, cell('next', s.due ? `Hạn ${dayText(s.due)}` : 'Đã qua', D.gapText(item, now)));
+    li.append(cell('last', 'Lần cuối', dayText(item.last)), iconButton('edit', 'Sửa', item.name), iconButton('done', 'Vừa làm xong', item.name));
     return li;
   }
 
@@ -60,10 +66,39 @@
     ui.headline.textContent = title;
     ui.headline.classList.toggle('is-due', /^\d/.test(title));
     ui.next.textContent = next;
-    ui.items.replaceChildren(...D.sortItems(items, now).map(item => row(item, now)));
+    const sorted = D.sortItems(items, now);
+    ui.items.replaceChildren(...GROUPS.flatMap(([level, label]) => {
+      const list = sorted.filter(item => D.levelOf(item, now) === level);
+      if (!list.length) return [];
+      const ul = el('ul');
+      ul.append(...list.map(item => row(item, now)));
+      return [el('h3', '', label), ul];
+    }));
     const empty = !items.length;
     ui.starter.hidden = !empty;
     ui.summary.hidden = ui.hint.hidden = ui.export.hidden = empty;
+  }
+
+  // Thay danh sách rồi vẽ lại. Các dòng trượt từ chỗ cũ sang chỗ mới, để việc vừa đổi nhóm không bị mất dấu.
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const rows = () => [...ui.items.querySelectorAll('.item')];
+  function show(next) {
+    const old = new Map(rows().map(li => [li.dataset.id, { top: li.getBoundingClientRect().top, ratio: li.style.getPropertyValue('--ratio') }]));
+    const fresh = next.filter(x => !items.includes(x));
+    items = next;
+    render();
+    // Khôi phục cả tệp thì mọi dòng đều mới, không cần làm nổi dòng nào.
+    if (fresh.length === 1) ui.items.querySelector(`[data-id="${fresh[0].id}"]`).classList.add('is-fresh');
+    if (lessMotion.matches) return;
+    const timing = { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' };
+    for (const li of rows()) {
+      const from = old.get(li.dataset.id);
+      if (!from) continue;
+      const shift = from.top - li.getBoundingClientRect().top;
+      if (shift) li.animate([{ transform: `translateY(${shift}px)` }, { transform: 'none' }], timing);
+      const ratio = li.style.getPropertyValue('--ratio');
+      if (ratio !== from.ratio) li.animate([{ width: `${from.ratio * 100}%` }, { width: `${ratio * 100}%` }], { ...timing, pseudoElement: '::after' });
+    }
   }
 
   // ---- Thông báo, kèm Hoàn tác ----
@@ -78,15 +113,16 @@
   }
   function hideToast() { ui.toast.classList.remove('is-shown'); ui.undo.hidden = true; undoItems = null; }
   ui.undo.addEventListener('click', () => {
-    if (undoItems) { items = undoItems; save(); render(); }
-    hideToast();
+    if (!undoItems) return;
+    show(undoItems);
+    notify('Đã hoàn tác.'); // thông báo ở lại, nên bấm đúp không rơi xuống dòng phía dưới
+    save();
   });
 
   // Đổi danh sách bằng bản mới, giữ bản cũ để hoàn tác.
   function change(next, text) {
     const before = items;
-    items = next;
-    render();
+    show(next);
     notify(text, before);
     save();
   }
@@ -96,17 +132,37 @@
     const id = Number(e.target.closest('.item')?.dataset.id);
     const item = items.find(x => x.id === id);
     if (!item) return;
-    if (e.target.closest('.edit')) openDialog(item);
-    else if (e.target.closest('.done')) {
+    if (e.target.closest('.done')) {
       const now = today();
       if (item.last === now) { notify(`${item.name}: hôm nay đã ghi rồi.`); return; }
-      change(items.map(x => (x.id === id ? { ...x, last: now } : x)), `${item.name}: đã ghi hôm nay.`);
+      const redone = { ...item, last: now };
+      const { due } = D.statusOf(redone, now);
+      change(items.map(x => (x === item ? redone : x)), `${item.name}: đã ghi hôm nay${due ? `, hạn mới ${dayText(due)}` : ''}.`);
       ui.items.querySelector(`[data-id="${id}"] .done`).focus({ preventScroll: true });
-    }
+    } else openDialog(item); // chạm chỗ nào khác trên dòng cũng mở bảng sửa
   });
 
   // ---- Thêm và sửa ----
-  let editing = null;
+  let editing = null, opened = '';
+  const draft = () => ({ name: ui.name.value.trim(), last: ui.last.value, every: Number(ui.every.value) || null, unit: ui.unit.value });
+
+  // Cập nhật nút đang chọn và câu báo hạn theo những gì đang nhập.
+  function sync() {
+    const value = draft();
+    for (const btn of ui.ago.children) btn.setAttribute('aria-pressed', btn.dataset.date === value.last);
+    for (const btn of ui.suggest.children) btn.setAttribute('aria-pressed', btn.textContent === value.name);
+    const ready = value.every && value.last && ui.every.validity.valid;
+    const text = ready ? `Hạn ${dayText(D.statusOf(value, today()).due)}: ${D.gapText(value, today()).toLowerCase()}.` : 'Để trống số nếu chỉ cần nhớ ngày.';
+    if (ui.preview.textContent !== text) ui.preview.textContent = text;
+    ui.preview.classList.toggle('is-set', Boolean(ready));
+  }
+  function chip(text, onPick) {
+    const btn = el('button', '', text);
+    btn.type = 'button';
+    btn.addEventListener('click', () => { onPick(); sync(); });
+    return btn;
+  }
+
   function openDialog(item) {
     editing = item.id ?? null;
     ui['dialog-title'].textContent = editing ? 'Sửa việc' : 'Thêm việc';
@@ -117,7 +173,25 @@
     ui.every.value = item.every ?? '';
     ui.unit.value = item.unit;
     ui.remove.hidden = !editing;
+    ui.ago.replaceChildren(...AGO.map(([text, n, unit]) => {
+      const date = D.addPeriod(today(), n, unit);
+      const btn = chip(text, () => { ui.last.value = date; });
+      btn.dataset.date = date;
+      return btn;
+    }));
+    // Gợi ý chỉ hiện khi tự ghi việc mới, bỏ những việc đã có.
+    const ideas = item.name ? [] : IDEAS.filter(([name]) => !items.some(x => x.name === name));
+    ui.suggest.hidden = !ideas.length;
+    ui.suggest.replaceChildren(...ideas.map(([name, every, unit]) => chip(name, () => {
+      ui.name.value = name;
+      ui.name.setCustomValidity('');
+      ui.every.value = every;
+      ui.unit.value = unit;
+    })));
+    sync();
+    opened = JSON.stringify(draft());
     ui.dialog.showModal();
+    ui.suggest.scrollLeft = ui.ago.scrollLeft = 0;
     if (!item.name) ui.name.focus();
     else ui.last.focus();
   }
@@ -132,17 +206,20 @@
     return btn;
   }));
   ui.name.addEventListener('input', () => ui.name.setCustomValidity(ui.name.value.trim() ? '' : 'Hãy ghi tên việc.'));
+  ui.form.addEventListener('input', sync);
   ui.form.addEventListener('submit', () => {
-    const value = { name: ui.name.value.trim(), last: ui.last.value, every: Number(ui.every.value) || null, unit: ui.unit.value };
+    const value = draft();
     if (editing) change(items.map(x => (x.id === editing ? { ...x, ...value } : x)), `Đã lưu ${value.name}.`);
     else change([...items, { id: Math.max(0, ...items.map(x => x.id)) + 1, ...value }], `Đã thêm ${value.name}.`);
   });
   ui.remove.addEventListener('click', () => {
-    const { name } = items.find(x => x.id === editing);
     ui.dialog.close();
+    const { name } = items.find(x => x.id === editing);
     change(items.filter(x => x.id !== editing), `Đã xóa ${name}.`);
   });
   ui.cancel.addEventListener('click', () => ui.dialog.close());
+  // Bấm ra ngoài thì đóng, trừ khi đang nhập dở.
+  ui.dialog.addEventListener('click', e => { if (e.target === ui.dialog && JSON.stringify(draft()) === opened) ui.dialog.close(); });
 
   // ---- Sao lưu ----
   // App ở màn hình chính iPhone không tải tệp xuống được, nên trên điện thoại dùng bảng Chia sẻ.
@@ -173,9 +250,10 @@
   // Mở lại sau nửa đêm thì tính lại số ngày.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && shownDay !== today()) render(); });
 
-  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
-    ui['home-hint'].hidden = true;
-    navigator.storage?.persist?.();
-  }
+  // iPad tự nhận là máy Mac, chỉ khác ở màn hình cảm ứng.
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isInstalled = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  ui['home-hint'].hidden = !isIos || isInstalled;
+  if (isInstalled) navigator.storage?.persist?.();
   render();
 })();

@@ -4,10 +4,11 @@ Trang web cá nhân để nhớ lần cuối làm những việc lâu lâu mới
 
 ## Cách dùng
 
-- **Thêm việc:** ghi tên, ngày làm gần nhất, và bao lâu làm lại một lần. Để trống số thì chỉ nhớ ngày, không tính hạn.
+- **Thêm việc:** ghi tên, ngày làm gần nhất, và bao lâu làm lại một lần. Có nút chọn nhanh việc gợi ý và ngày (hôm qua, tuần trước...). Để trống số thì chỉ nhớ ngày, không tính hạn.
 - **Vừa làm xong:** bấm ✓, ngày hôm nay được ghi lại và kỳ mới bắt đầu.
-- **Sửa hoặc xóa:** bấm vào tên việc.
-- Việc gấp nhất nằm trên cùng. Vạch dưới mỗi việc chạy đầy dần tới hạn, đến hạn thì đổi màu mận.
+- **Sửa hoặc xóa:** bấm vào một việc. Xóa nhầm thì bấm Hoàn tác.
+- Việc gấp nhất nằm trên cùng, chia thành **Tới hạn**, **Sắp tới**, **Còn lâu** và **Chỉ nhớ ngày**. Sắp tới là khi còn một phần tư chu kỳ, nhiều nhất 14 ngày.
+- Mỗi việc ghi hạn và còn (hay đã quá) bao lâu. Vạch bên dưới chạy đầy dần tới hạn, càng gần hạn màu càng đậm.
 
 Trang không tự gửi thông báo, phải mở ra xem.
 

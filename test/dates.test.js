@@ -18,6 +18,13 @@ test('addPeriod: ngày cuối tháng không tràn sang tháng sau', () => {
   assert.equal(D.addPeriod('2026-10-31', 13, 'month'), '2027-11-30');
 });
 
+test('addPeriod: lùi ngày cho các nút chọn nhanh', () => {
+  assert.equal(D.addPeriod('2026-12-26', -1, 'day'), '2026-12-25');
+  assert.equal(D.addPeriod('2027-01-03', -1, 'week'), '2026-12-27');
+  assert.equal(D.addPeriod('2027-01-15', -1, 'month'), '2026-12-15');
+  assert.equal(D.addPeriod('2027-03-31', -1, 'month'), '2027-02-28');
+});
+
 test('daysBetween: đếm ngày qua năm mới và năm nhuận', () => {
   assert.equal(D.daysBetween('2026-12-26', '2027-01-01'), 6);
   assert.equal(D.daysBetween('2028-02-28', '2028-03-01'), 2);
@@ -64,6 +71,17 @@ test('spanOf: ngày, rồi tháng, rồi năm', () => {
   assert.deepEqual(D.spanOf(730), [2, 'năm']);
 });
 
+test('gapText: quá, đúng ngày, còn, và đã qua bao lâu', () => {
+  const today = '2026-12-26';
+  assert.equal(D.gapText(item('2026-12-01', 1, 'week'), today), 'Quá 18 ngày');
+  assert.equal(D.gapText(item('2026-12-19', 1, 'week'), today), 'Hôm nay');
+  assert.equal(D.gapText(item('2026-12-20', 1, 'week'), today), 'Còn 1 ngày');
+  assert.equal(D.gapText(item('2026-12-26', 6, 'month'), today), 'Còn 6 tháng');
+  // Không hẹn kỳ thì chỉ có thời gian đã qua.
+  assert.equal(D.gapText(item('2026-06-09', null, 'month'), today), '7 tháng');
+  assert.equal(D.gapText(item('2026-12-26', null, 'month'), today), 'dưới 1 ngày');
+});
+
 test('headline: đếm việc tới hạn và nêu việc kế tiếp', () => {
   const today = '2026-12-26';
   const over = item('2026-12-01', 1, 'week', 'Thay nhớt');
@@ -98,4 +116,16 @@ test('clean: giữ việc hợp lệ, bỏ việc hỏng, đánh số lại', ()
 
 test('clean: không phải dữ liệu của tool thì trả null', () => {
   for (const bad of [null, 5, 'x', [], {}, { items: 'x' }]) assert.equal(D.clean(bad), null);
+});
+
+test('levelOf: tới hạn, sắp tới, còn lâu, chỉ nhớ ngày', () => {
+  const today = '2026-12-26';
+  assert.equal(D.levelOf(item('2026-12-19', 1, 'week'), today), 'due');
+  assert.equal(D.levelOf(item('2026-12-01', 1, 'week'), today), 'due');
+  assert.equal(D.levelOf(item('2026-12-20', null, 'week'), today), 'none');
+  // Sắp tới = còn 1/4 chu kỳ, nhiều nhất 14 ngày.
+  assert.equal(D.levelOf(item('2026-12-15', 2, 'week'), today), 'soon'); // còn 3 ngày
+  assert.equal(D.levelOf(item('2026-12-16', 2, 'week'), today), 'later'); // còn 4 ngày
+  assert.equal(D.levelOf(item('2026-01-09', 1, 'year'), today), 'soon'); // còn 14 ngày
+  assert.equal(D.levelOf(item('2026-01-10', 1, 'year'), today), 'later'); // còn 15 ngày
 });

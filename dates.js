@@ -29,6 +29,14 @@ const Dates = (() => {
     return { since, due, left: daysBetween(today, due), ratio };
   }
 
+  // Mức gấp. "Sắp tới" là khi còn 1/4 chu kỳ, nhiều nhất 14 ngày: đủ để đặt lịch mà việc hằng tuần không báo quá sớm.
+  function levelOf(item, today) {
+    const { left, due } = statusOf(item, today);
+    if (left === null) return 'none';
+    if (left <= 0) return 'due';
+    return left <= Math.min(14, daysBetween(item.last, due) / 4) ? 'soon' : 'later';
+  }
+
   function sortItems(items, today) {
     const rank = item => {
       const s = statusOf(item, today);
@@ -45,6 +53,15 @@ const Dates = (() => {
     if (days < 60) return [days, 'ngày'];
     const months = Math.round(days / 30.44);
     return months < 24 ? [months, 'tháng'] : [Math.round(days / 365.25), 'năm'];
+  }
+
+  // Khoảng cách tới hạn, đọc là hiểu ngay. Việc không hẹn kỳ thì là thời gian đã qua.
+  function gapText(item, today) {
+    const { since, left } = statusOf(item, today);
+    const span = days => spanOf(days).join(' ');
+    if (left === null) return since > 0 ? span(since) : 'dưới 1 ngày';
+    if (left === 0) return 'Hôm nay';
+    return left < 0 ? `Quá ${span(-left)}` : `Còn ${span(left)}`;
   }
 
   function periodText({ every, unit }) {
@@ -76,7 +93,7 @@ const Dates = (() => {
       }));
   }
 
-  return { keyOf, addPeriod, daysBetween, statusOf, sortItems, spanOf, periodText, headline, clean };
+  return { keyOf, addPeriod, daysBetween, statusOf, levelOf, sortItems, spanOf, gapText, periodText, headline, clean };
 })();
 
 if (typeof module !== 'undefined') module.exports = Dates;
