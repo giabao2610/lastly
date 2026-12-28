@@ -19,6 +19,8 @@ npm run version                                                 # re-stamp ?v= h
 
 **Run `npm run version` after any edit to `style.css`, `dates.js` or `app.js`.** `index.html` loads each with a `?v=` content hash so browsers don't mix new files with cached old ones, and `test/version.test.js` fails when a hash is stale. The three file names are hardcoded in the regex in `version.js`, and the count of 3 in that test; adding another script or stylesheet means updating both.
 
+GitHub Pages serves the `main` branch at https://giabao2610.github.io/lastly/. Keep `.nojekyll`: without it Pages turns the `.md` files into web pages whose default theme loads a script from cdnjs, on an origin shared with the sibling apps and their saved data.
+
 ## Architecture
 
 - `dates.js`: all date and status logic, with no DOM access. It defines a global `Dates` for the browser and also sets `module.exports` for the tests. It must load before `app.js`.
